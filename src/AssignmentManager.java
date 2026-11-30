@@ -3,44 +3,67 @@ import java.util.Comparator;
 import java.time.LocalDate;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
+/**
+ * Manages assignment operations, sorting, and file storage.
+ */
 public class AssignmentManager {
-    private final ArrayList<Assignment> assignments;
-    private final String fileName = "assignments.csv";
 
+    // An ArrayList allows the number of assignments to change dynamically.
+    private final ArrayList<Assignment> assignments;
+
+    // Stores assignment data between program sessions.
+    private static final String FILE_NAME = "assignments.csv";
+
+    // Initializes the list and loads previously saved assignments.
     public AssignmentManager() {
         assignments = new ArrayList<>();
-        loadAssignments();
+        loadFromFile();
     }
 
+    // Adds a new assignment and saves the updated list.
     public void addAssignment(Assignment assignment) {
         assignments.add(assignment);
-        saveAssignments();
+        saveToFile();
+        System.out.println("Assignment added successfully!");
     }
 
+    // Displays every assignment with a number for easy selection.
     public void viewAssignments() {
         if (assignments.isEmpty()) {
             System.out.println("No assignments found.");
             return;
         }
 
-        System.out.println("\n--- Assignments ---");
+        System.out.println("\n--- Your Assignments ---");
 
         for (int i = 0; i < assignments.size(); i++) {
-            System.out.println(
-                    (i + 1) + ". " + assignments.get(i)
-            );
+            System.out.println((i + 1) + ". " + assignments.get(i));
         }
     }
-    public boolean editAssignment(int index, String name,
-                                  String course, LocalDate dueDate,
-                                  int priority) {
+
+    // Checks whether the selected assignment number exists.
+    public boolean isValidIndex(int index) {
+        return index >= 0 && index < assignments.size();
+    }
+
+    // Returns whether the assignment list is empty.
+    public boolean isEmpty() {
+        return assignments.isEmpty();
+    }
+
+    // Updates the information of an existing assignment.
+    public void editAssignment(int index, String name,
+                               String course, LocalDate dueDate,
+                               int priority) {
+
         if (!isValidIndex(index)) {
-            return false;
+            System.out.println("Invalid assignment number.");
+            return;
         }
 
         Assignment assignment = assignments.get(index);
@@ -50,62 +73,68 @@ public class AssignmentManager {
         assignment.setDueDate(dueDate);
         assignment.setPriority(priority);
 
-        saveAssignments();
-        return true;
+        saveToFile();
+        System.out.println("Assignment updated successfully!");
     }
 
-    public boolean deleteAssignment(int index) {
+    // Removes the selected assignment from the list.
+    public void deleteAssignment(int index) {
         if (!isValidIndex(index)) {
-            return false;
+            System.out.println("Invalid assignment number.");
+            return;
         }
 
         assignments.remove(index);
-        saveAssignments();
-        return true;
+
+        saveToFile();
+        System.out.println("Assignment deleted successfully!");
     }
 
-    public boolean completeAssignment(int index) {
+    // Changes an assignment's completion status to completed.
+    public void completeAssignment(int index) {
         if (!isValidIndex(index)) {
-            return false;
+            System.out.println("Invalid assignment number.");
+            return;
         }
 
         assignments.get(index).setCompleted(true);
-        saveAssignments();
-        return true;
+
+        saveToFile();
+        System.out.println("Assignment marked as completed!");
     }
 
+    // Sorts assignments from the earliest to the latest deadline.
     public void sortByDueDate() {
         assignments.sort(
                 Comparator.comparing(Assignment::getDueDate)
         );
 
-        saveAssignments();
+        saveToFile();
+
+        System.out.println("Assignments sorted by due date.");
+        viewAssignments();
     }
 
+    // Sorts assignments by priority, with high priority appearing first.
+    // Priority 1 is high, 2 is medium, and 3 is low.
     public void sortByPriority() {
         assignments.sort(
                 Comparator.comparingInt(Assignment::getPriority)
-                        .thenComparing(Assignment::getDueDate)
         );
 
-        saveAssignments();
+        saveToFile();
+
+        System.out.println("Assignments sorted by priority.");
+        viewAssignments();
     }
 
-    public boolean isValidIndex(int index) {
-        return index >= 0 && index < assignments.size();
-    }
+    // Saves all assignments to a CSV file.
+    // The file is overwritten so edits and deletions are also saved.
+    public void saveToFile() {
 
-    public boolean isEmpty() {
-        return assignments.isEmpty();
-    }
-
-    public int getAssignmentCount() {
-        return assignments.size();
-    }
-
-    public void saveAssignments() {
+        // Try-with-resources automatically closes the writer.
         try (BufferedWriter writer =
-                     new BufferedWriter(new FileWriter(fileName))) {
+                     new BufferedWriter(new FileWriter(FILE_NAME))) {
 
             for (Assignment assignment : assignments) {
                 writer.write(assignment.toCSV());
@@ -119,31 +148,32 @@ public class AssignmentManager {
         }
     }
 
-    public void loadAssignments() {
-        File file = new File(fileName);
+    // Loads previously saved assignments when the program starts.
+    public void loadFromFile() {
 
-        if (!file.exists()) {
-            return;
-        }
-
-        assignments.clear();
-
+        // Try-with-resources automatically closes the reader.
         try (BufferedReader reader =
-                     new BufferedReader(new FileReader(file))) {
+                     new BufferedReader(new FileReader(FILE_NAME))) {
 
             String line;
 
+            // Reads each CSV row and converts it into an assignment.
             while ((line = reader.readLine()) != null) {
                 if (!line.trim().isEmpty()) {
                     try {
                         assignments.add(Assignment.fromCSV(line));
                     } catch (RuntimeException e) {
                         System.out.println(
-                                "Skipped invalid assignment data."
+                                "Skipped an invalid assignment."
                         );
                     }
                 }
             }
+
+        } catch (FileNotFoundException e) {
+
+            // A missing file is normal when running the program
+            // for the first time.
 
         } catch (IOException e) {
             System.out.println(
