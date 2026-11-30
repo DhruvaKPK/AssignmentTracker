@@ -91,3 +91,22 @@ The system diagram shows how the command-line menu, AssignmentManager, Assignmen
 
 ## Current Status
 Project planning and initial repository setup are in progress. Implementation will follow the development milestones listed above.
+
+## Roadmap
+
+### Phase 1 — MVP (Completed)
+- Add, view, edit, and delete assignments.
+- Sort assignments by due date and priority.
+- Mark assignments as completed.
+- Save and load assignments using local file storage.
+
+### Phase 2 — Future Development
+- Develop a graphical user interface (GUI).
+- Add deadline reminders.
+- Implement course-based filtering.
+- Improve input validation and error handling.
+
+### Phase 3 — Long-Term Goals
+- Integrate with Brightspace.
+- Automatically import assignments and deadlines.
+- Implement cloud storage and synchronization.
