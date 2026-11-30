@@ -36,7 +36,6 @@ public class AssignmentManager {
             );
         }
     }
-
     public boolean editAssignment(int index, String name,
                                   String course, LocalDate dueDate,
                                   int priority) {
